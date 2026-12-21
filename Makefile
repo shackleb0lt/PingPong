@@ -1,8 +1,18 @@
-all: icmp.bpf.c icmp.c
-	clang -g -O2 -Wall -Wextra -target bpf -D__TARGET_ARCH_x86 -c icmp.bpf.c -o icmp.bpf.o
-	bpftool gen skeleton icmp.bpf.o > icmp.skel.h
-	clang -O2 -Wall -Wextra icmp.c -lbpf -lelf -lz -o icmp
+ARCH ?= x86
+
+all: icmp
+
+vmlinux.h:
+	bpftool btf dump file /sys/kernel/btf/vmlinux format c > $@
+
+icmp.bpf.o: icmp.bpf.c vmlinux.h
+	clang -g -O2 -Wall -Wextra -target bpf -D__TARGET_ARCH_$(ARCH) -c icmp.bpf.c -o $@
+
+icmp.skel.h: icmp.bpf.o
+	bpftool gen skeleton $< > $@
+
+icmp: icmp.c icmp.skel.h
+	clang -O2 -Wall -Wextra $< -lbpf -lelf -lz -o $@
 
 clean:
-	rm icmp.bpf.o icmp.skel.h icmp
-
+	rm -f icmp.bpf.o icmp.skel.h icmp

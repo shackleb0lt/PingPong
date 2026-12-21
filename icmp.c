@@ -5,6 +5,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <error.h>
+#include <errno.h>
 #include <dirent.h>
 #include <net/if.h>
 #include <sys/stat.h>
